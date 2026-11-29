@@ -13,6 +13,8 @@ export type FassjagdPerson = {
   originalGroup: string;
   currentGroup: string;
   overridden: boolean;
+  /** Startnummer, falls in der Anmeldung vorhanden */
+  bib?: number;
 };
 
 export type FassjagdClub = {

@@ -25,6 +25,7 @@ export function listFassjagdPeople(
         originalGroup,
         currentGroup,
         overridden: Object.prototype.hasOwnProperty.call(overrides.personGroups, id),
+        bib: p.bib,
       };
     })
     .sort((a, b) => {
