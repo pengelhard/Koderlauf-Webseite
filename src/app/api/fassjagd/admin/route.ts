@@ -16,6 +16,14 @@ import {
   clearPersonGroup,
 } from "@/lib/fassjagd/store";
 import {
+  AENDERUNGS_FELD_ALIAS,
+  AENDERUNGS_FELD_VEREIN,
+  AENDERUNGS_QUELLE_FASSJAGD_ADMIN,
+  buildAenderungseintrag,
+  logFassjagdAenderung,
+} from "@/lib/fassjagd/aenderungs-log";
+import type { FassjagdPerson } from "@/lib/fassjagd/types";
+import {
   hydrateFassjagdFromDb,
   lastFassjagdPersistError,
   persistFassjagdToDb,
@@ -45,6 +53,16 @@ async function mutateAndSave(fn: () => void) {
   await hydrateFassjagdFromDb();
   fn();
   return NextResponse.json(await savedPayload());
+}
+
+async function logIfChanged(input: Parameters<typeof buildAenderungseintrag>[0]) {
+  const entry = buildAenderungseintrag(input);
+  if (!entry) return;
+  await logFassjagdAenderung(entry);
+}
+
+function findPerson(people: FassjagdPerson[], personId: string) {
+  return people.find((p) => p.id === personId);
 }
 
 export async function GET() {
@@ -92,17 +110,62 @@ export async function POST(request: Request) {
   }
 
   if (action === "merge") {
-    return mutateAndSave(() =>
-      mergeAlias(body?.from ?? "", body?.to ?? "", normalizeVereinKey),
-    );
+    const from = body?.from ?? "";
+    const to = body?.to ?? "";
+    await hydrateFassjagdFromDb();
+    mergeAlias(from, to, normalizeVereinKey);
+    const result = await savedPayload();
+    if (result.persisted) {
+      await logIfChanged({
+        person: { vorname: "", nachname: from },
+        feld: AENDERUNGS_FELD_ALIAS,
+        alt: from,
+        neu: to,
+        quelle: AENDERUNGS_QUELLE_FASSJAGD_ADMIN,
+      });
+    }
+    return NextResponse.json(result);
   }
 
   if (action === "assign-group") {
-    return mutateAndSave(() => setPersonGroup(body?.personId ?? "", body?.group ?? ""));
+    const personId = body?.personId ?? "";
+    const group = body?.group ?? "";
+    await hydrateFassjagdFromDb();
+    const { people } = await loadFassjagdAdmin();
+    const person = findPerson(people, personId);
+    setPersonGroup(personId, group);
+    const result = await savedPayload();
+    if (result.persisted) {
+      await logIfChanged({
+        person,
+        personId,
+        feld: AENDERUNGS_FELD_VEREIN,
+        alt: person?.currentGroup ?? "",
+        neu: group,
+        quelle: AENDERUNGS_QUELLE_FASSJAGD_ADMIN,
+      });
+    }
+    return NextResponse.json(result);
   }
 
   if (action === "reset-group") {
-    return mutateAndSave(() => clearPersonGroup(body?.personId ?? ""));
+    const personId = body?.personId ?? "";
+    await hydrateFassjagdFromDb();
+    const { people } = await loadFassjagdAdmin();
+    const person = findPerson(people, personId);
+    clearPersonGroup(personId);
+    const result = await savedPayload();
+    if (result.persisted) {
+      await logIfChanged({
+        person,
+        personId,
+        feld: AENDERUNGS_FELD_VEREIN,
+        alt: person?.currentGroup ?? "",
+        neu: person?.originalGroup ?? "",
+        quelle: AENDERUNGS_QUELLE_FASSJAGD_ADMIN,
+      });
+    }
+    return NextResponse.json(result);
   }
 
   if (action === "exclude" || action === "include") {
