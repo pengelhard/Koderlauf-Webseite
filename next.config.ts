@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
     // damit nicht jeder Aufruf eine Funktion startet (die Tafel pollt ohnehin /api/fassjagd).
     const fassjagdPage = [
       { key: "Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=120" },
+      // Vercel überschreibt Cache-Control bei dynamischen Seiten auf "private, no-store";
+      // dieser Header gilt nur für das Vercel-CDN und wird dort respektiert.
+      { key: "Vercel-CDN-Cache-Control", value: "s-maxage=60, stale-while-revalidate=120" },
     ];
     return [
       { source: "/fassjagd", headers: fassjagdPage },
