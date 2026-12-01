@@ -16,7 +16,7 @@ export async function fassjagdOgJpegResponse(club: FassjagdClub): Promise<Respon
   return new Response(new Uint8Array(jpg), {
     headers: {
       "Content-Type": "image/jpeg",
-      "Cache-Control": "public, max-age=600, s-maxage=600",
+      "Cache-Control": "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400",
     },
   });
 }

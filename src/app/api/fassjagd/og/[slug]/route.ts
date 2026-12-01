@@ -4,7 +4,7 @@ import { fassjagdOgJpegResponse } from "@/lib/fassjagd/og-jpeg";
 import { findFassjagdClub } from "@/lib/fassjagd/ranking";
 
 export const runtime = "nodejs";
-export const revalidate = 120;
+export const revalidate = 3600;
 
 export async function GET(
   _req: Request,

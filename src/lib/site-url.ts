@@ -61,3 +61,26 @@ export function getCanonicalUrl(pathname: string): string {
   const path = raw === "/" ? "" : raw.replace(/\/+$/, "");
   return `${PROD_SITE_URL}${path}`;
 }
+
+/**
+ * Build-Ziel dieser Auslieferung (zur Build-Zeit festgelegt, kein Request nötig):
+ * - "production": Branch production / Vercel-Production (koderlauf.de)
+ * - "test": Branch main (test.koderlauf.de)
+ * - sonst (Feature-Branch-Previews, lokal): wie Production, damit nie versehentlich
+ *   noindex oder falsche Canonicals auf der Live-Seite landen.
+ * So bleiben Layout, robots.txt und OG-Bild statisch (CDN) statt pro Aufruf zu rendern.
+ */
+export type BuildTarget = "production" | "test";
+
+export function getBuildTarget(env: Record<string, string | undefined> = process.env): BuildTarget {
+  if (env.VERCEL_ENV === "production") return "production";
+  if (env.VERCEL_GIT_COMMIT_REF === "main") return "test";
+  const fromEnv = env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  if (fromEnv && isTestHost(fromEnv.replace(/^https?:\/\//, ""))) return "test";
+  return "production";
+}
+
+/** Öffentliche Basis-URL passend zum Build-Ziel (ohne trailing Slash). */
+export function getBuildSiteUrl(env: Record<string, string | undefined> = process.env): string {
+  return getBuildTarget(env) === "test" ? TEST_SITE_URL : PROD_SITE_URL;
+}

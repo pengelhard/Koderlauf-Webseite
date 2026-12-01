@@ -16,12 +16,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-pathname", request.nextUrl.pathname);
-
-  const response = NextResponse.next({
-    request: { headers: requestHeaders },
-  });
+  const response = NextResponse.next();
 
   const path = request.nextUrl.pathname;
   const social = isSocialCrawler(request.headers.get("user-agent"));
@@ -34,6 +29,19 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+// Der Proxy wird nur für Hosts gebraucht, bei denen er etwas tut: test.koderlauf.de
+// (noindex-Header) und www.koderlauf.de (301 auf die Hauptdomain). Auf koderlauf.de
+// selbst läuft er nicht mehr (kein Funktionsaufruf pro Request); Assets, _next und
+// Bilder sind weiterhin ausgenommen. Matcher müssen Literale sein (statische Analyse).
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: [
+    {
+      source: "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+      has: [{ type: "host", value: "test.koderlauf.de" }],
+    },
+    {
+      source: "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+      has: [{ type: "host", value: "www.koderlauf.de" }],
+    },
+  ],
 };
