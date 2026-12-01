@@ -5,7 +5,7 @@ import { Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { FassjagdBoard } from "@/lib/fassjagd/types";
 
-const POLL_MS = 60_000;
+const POLL_MS = 300_000;
 
 export function useFassjagdBoard(initial: FassjagdBoard) {
   const [board, setBoard] = useState(initial);
