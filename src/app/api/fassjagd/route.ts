@@ -10,7 +10,7 @@ export async function GET() {
     headers: {
       "Cache-Control": board.frozen
         ? "public, s-maxage=3600, stale-while-revalidate=86400"
-        : "public, s-maxage=60, stale-while-revalidate=120",
+        : "public, s-maxage=300, stale-while-revalidate=600",
     },
   });
 }

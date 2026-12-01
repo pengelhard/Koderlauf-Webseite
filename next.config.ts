@@ -30,13 +30,13 @@ const nextConfig: NextConfig = {
     const noStoreIcon = [
       { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
     ];
-    // Fassjagd-Seiten sind serverseitig gerendert (Race-Result + DB). Kurz am CDN cachen,
+    // Fassjagd-Seiten sind serverseitig gerendert (Race-Result + DB). 5 Minuten am CDN cachen (wie die Teilnehmerliste),
     // damit nicht jeder Aufruf eine Funktion startet (die Tafel pollt ohnehin /api/fassjagd).
     const fassjagdPage = [
-      { key: "Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=120" },
+      { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=600" },
       // Vercel überschreibt Cache-Control bei dynamischen Seiten auf "private, no-store";
       // dieser Header gilt nur für das Vercel-CDN und wird dort respektiert.
-      { key: "Vercel-CDN-Cache-Control", value: "s-maxage=60, stale-while-revalidate=120" },
+      { key: "Vercel-CDN-Cache-Control", value: "s-maxage=300, stale-while-revalidate=600" },
     ];
     return [
       { source: "/fassjagd", headers: fassjagdPage },
