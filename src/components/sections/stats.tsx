@@ -75,7 +75,7 @@ export function Stats() {
 
     async function load() {
       try {
-        const res = await fetch("/api/anmeldungen?jahr=2027", { cache: "no-store" });
+        const res = await fetch("/api/anmeldungen?jahr=2027");
         const json = await res.json();
         if (!cancelled && typeof json.total === "number") {
           setAnmeldungen(json.total);
@@ -88,7 +88,7 @@ export function Stats() {
     void load();
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") void load();
-    }, 60_000);
+    }, 300_000);
 
     return () => {
       cancelled = true;

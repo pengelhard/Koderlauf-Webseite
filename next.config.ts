@@ -30,14 +30,23 @@ const nextConfig: NextConfig = {
     const noStoreIcon = [
       { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
     ];
+    // Fassjagd-Seiten sind serverseitig gerendert (Race-Result + DB). Kurz am CDN cachen,
+    // damit nicht jeder Aufruf eine Funktion startet (die Tafel pollt ohnehin /api/fassjagd).
+    const fassjagdPage = [
+      { key: "Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=120" },
+    ];
     return [
-      "/favicon.ico",
-      "/koder-icon.png",
-      "/koder-icon-192.png",
-      "/koder-icon.svg",
-      "/apple-touch-icon.png",
-      "/mascot-koderlauf.png",
-    ].map((source) => ({ source, headers: noStoreIcon }));
+      { source: "/fassjagd", headers: fassjagdPage },
+      { source: "/fassjagd/:slug((?!admin$)[^/]+)", headers: fassjagdPage },
+      ...[
+        "/favicon.ico",
+        "/koder-icon.png",
+        "/koder-icon-192.png",
+        "/koder-icon.svg",
+        "/apple-touch-icon.png",
+        "/mascot-koderlauf.png",
+      ].map((source) => ({ source, headers: noStoreIcon })),
+    ];
   },
 };
 

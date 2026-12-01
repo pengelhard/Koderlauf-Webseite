@@ -1,8 +1,10 @@
 import { ImageResponse } from "next/og";
 import { EVENT } from "@/lib/event-config";
-import { getPublicDomainLabel, getSiteUrl } from "@/lib/site-url";
+import { getBuildSiteUrl, getPublicDomainLabel } from "@/lib/site-url";
 
-export const runtime = "edge";
+// Node-Runtime ohne dynamische APIs: Das Bild wird beim Build einmal erzeugt und vom CDN
+// ausgeliefert (vorher: Edge-Funktion bei jedem Abruf).
+export const runtime = "nodejs";
 export const alt = `Koderlauf ${EVENT.jahr} – ${EVENT.claim}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -83,7 +85,7 @@ export default async function OGImage() {
               color: "transparent",
             }}
           >
-            {EVENT.jahr}
+            {String(EVENT.jahr)}
           </div>
           <div
             style={{
@@ -113,7 +115,7 @@ export default async function OGImage() {
           <span>·</span>
           <span>{EVENT.strecken.map((s) => s.distanz).join(" · ")}</span>
           <span>·</span>
-          <span>{getPublicDomainLabel(getSiteUrl())}</span>
+          <span>{getPublicDomainLabel(getBuildSiteUrl())}</span>
         </div>
       </div>
     ),
