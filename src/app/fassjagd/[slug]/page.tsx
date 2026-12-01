@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { FassjagdVerein } from "@/components/fassjagd/verein-seite";
 import { loadFassjagdBoard } from "@/lib/fassjagd/load";
 import { findFassjagdClub } from "@/lib/fassjagd/ranking";
 import { gapLine, teamOgImageUrl, teamShareUrl } from "@/lib/fassjagd/copy";
-import { getSiteUrlFromHost, hostFromHeaders } from "@/lib/site-url";
+import { getBuildSiteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +15,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const board = await loadFassjagdBoard();
   const club = findFassjagdClub(board, slug);
   if (!club) return { title: "Fassjagd" };
-  const siteUrl = getSiteUrlFromHost(hostFromHeaders(await headers()));
+  const siteUrl = getBuildSiteUrl();
   const pageUrl = teamShareUrl(siteUrl, club.slug);
   const ogImage = teamOgImageUrl(siteUrl, club.slug);
   const title = `${club.name} · Fassjagd`;

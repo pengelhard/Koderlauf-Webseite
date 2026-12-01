@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
-import { isTestHost, PROD_SITE_HOST, PROD_SITE_URL } from "@/lib/site-url";
+import { getBuildTarget, PROD_SITE_HOST, PROD_SITE_URL } from "@/lib/site-url";
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  const host = (await headers()).get("host");
-  if (isTestHost(host)) {
+// Statisch (Build-Ziel statt Request-Host): robots.txt kommt vom CDN, ohne Funktionsaufruf.
+export default function robots(): MetadataRoute.Robots {
+  if (getBuildTarget() === "test") {
     return {
       rules: [
         { userAgent: "Googlebot", disallow: "/" },

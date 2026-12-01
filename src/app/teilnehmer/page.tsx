@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 type Jahr = "2027" | "2026";
 
-const POLL_MS = 60_000;
+const POLL_MS = 300_000;
 const LS_KEY = "koderlauf-anmeldungen-stats-v3";
 
 function emptyFor(jahr: Jahr): AnmeldungenStats {
@@ -75,7 +75,7 @@ export default function AnmeldungenPage() {
       if (bg) setRefreshing(true);
       setFetchError(null);
       try {
-        const res = await fetch(`/api/anmeldungen?jahr=${y}`, { cache: "no-store" });
+        const res = await fetch(`/api/anmeldungen?jahr=${y}`);
         const json = await res.json();
         if (!res.ok && typeof json.total !== "number") {
           throw new Error(json.error || "Laden fehlgeschlagen");
