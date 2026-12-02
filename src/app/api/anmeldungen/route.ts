@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { FROZEN_ANMELDUNGEN_2026 } from "@/lib/data/anmeldungen-2026";
 import { fetchAnmeldungen2027 } from "@/lib/anmeldungen/fetch-2027";
 import { emptyStats2027 } from "@/lib/anmeldungen/aggregate";
-import { hydrateFassjagdFromDb } from "@/lib/fassjagd/persist";
+import { hasFassjagdStateInMemory, hydrateFassjagdFromDbWithRetry } from "@/lib/fassjagd/persist";
+import { hasAdminSupabaseConfig } from "@/lib/supabase/admin";
 
 /**
  * GET /api/anmeldungen?jahr=2027|2026
@@ -21,11 +22,15 @@ export async function GET(request: Request) {
   }
 
   try {
-    await hydrateFassjagdFromDb();
+    const hydrated = await hydrateFassjagdFromDbWithRetry();
     const stats = await fetchAnmeldungen2027();
+    // Konnten die Gruppen-Zuweisungen nicht geladen werden, die Antwort nicht im CDN cachen.
+    const groupsMissing = !hydrated && hasAdminSupabaseConfig() && !hasFassjagdStateInMemory();
     return NextResponse.json(stats, {
       headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        "Cache-Control": groupsMissing
+          ? "no-store"
+          : "public, s-maxage=300, stale-while-revalidate=600",
       },
     });
   } catch (e) {
