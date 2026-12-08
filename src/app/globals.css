@@ -61,6 +61,13 @@
 }
 
 :root {
+  /* Höhe des fixierten Headers (Logo 40px + py-3 mobil / sm:py-4). Auf test.koderlauf.de
+     setzt der Test-Banner zusätzlich --test-banner-height. */
+  --site-header-height: 4.125rem;
+  --test-banner-height: 0px;
+  --site-top-offset: calc(var(--site-header-height) + var(--test-banner-height));
+  /* Mobiler Sticky-CTA „Jetzt anmelden“ (md:hidden). */
+  --mobile-sticky-cta-height: 4.25rem;
   --radius: 0.625rem;
   /** Sekundärtext / Grautöne im Light-Mode – höherer Kontrast zu #F8F9FA (vormals #94A3B8). */
   --text-secondary: #475569;
@@ -95,6 +102,18 @@
   --sidebar-accent-foreground: #171717;
   --sidebar-border: #e2e8f0;
   --sidebar-ring: #FF6B00;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --site-header-height: 4.625rem;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --mobile-sticky-cta-height: 0px;
+  }
 }
 
 .dark {

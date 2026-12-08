@@ -61,7 +61,7 @@ export function Hero() {
   // mitunter sofort progress≈1 → Opacity 0 → nur dunkles Video/Overlay sichtbar („schwarzer Bildschirm“).
 
   return (
-    <section ref={ref} className="relative h-[100svh] w-full overflow-hidden">
+    <section ref={ref} className="relative min-h-[100svh] w-full overflow-hidden">
       <motion.div
         style={parallaxEnabled ? { y: bgY, scale: bgScale } : undefined}
         className="absolute inset-0 z-0"
@@ -99,7 +99,10 @@ export function Hero() {
 
       <div className="absolute inset-0 z-10 bg-gradient-to-t from-forest-deep/90 via-forest-deep/50 to-forest-deep/30" />
 
-      <motion.div className="relative z-20 flex h-full flex-col items-center justify-center px-4 pb-16 text-center">
+      {/* Oben Platz für den fixierten Header (auf test.koderlauf.de inkl. Test-Banner), unten für den
+          mobilen Sticky-CTA. justify-center-safe: Ist der Inhalt höher als der freie Platz, wird oben
+          ausgerichtet statt mittig – sonst rutscht das Maskottchen unter den Header. */}
+      <motion.div className="relative z-20 flex min-h-[100svh] flex-col items-center justify-center-safe px-4 pt-[calc(var(--site-top-offset)+0.75rem)] pb-[calc(var(--mobile-sticky-cta-height)+1.5rem)] text-center md:pb-16">
         <motion.div
           initial={{ opacity: 0, scale: 0.8, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
